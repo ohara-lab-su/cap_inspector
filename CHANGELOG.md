@@ -4,9 +4,22 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
 
+## 0.2.1
+
+### Critical fix for DeviceProxy Factory type completion
+
+- Version 0.2.0 omitted `install-pyi.py`, so users could not run
+  `python -m cap_inspector.install-pyi` to update Factory type completion.
+  Version 0.2.1 includes the module and requires `device-proxy-factory>=0.0.2`.
+- After upgrading, run the command once with your IDE's Python interpreter.
+  It updates CapInspector return types and preserves other devices' declarations.
+  Runtime registration, client selection and inspection behavior are unchanged.
+
+[Upgrading from 0.2.0](docs/en/guide.md)
+
 ## 0.2.0
 
-### DeviceProxy support
+### DeviceProxy Factory support
 
 - Importing `cap_inspector.server_grpc` registers `CapInspector` with gRPC.
   Inspection scripts and the viewer can use the same `DeviceProxy` entry point.
@@ -21,8 +34,7 @@
 
 ### Packaging and typing
 
-- Require `grpc-frame>=0.6.0` and `device-proxy-factory>=0.0.1,!=0.2.0`.
-  The legacy Factory version 0.2.0 cannot resolve gRPC registrations.
+- Added dependencies on `grpc-frame>=0.6.0` and `device-proxy-factory`.
 - Include `py.typed` and stubs for the synchronous, asynchronous and legacy clients.
   The legacy signatures now match the argument-free `is_open()` and `is_closed()`.
 

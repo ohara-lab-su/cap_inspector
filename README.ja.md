@@ -20,8 +20,9 @@ gRPCを介した遠隔検査・画像配信、GUIによる状態確認を提供�
 - **設定管理**：判定基準、画素換算、カメラ番号を実行中に変更し、JSONに保存・復元。
 - **遠隔操作**：`grpc-frame` による検査・パラメータ変更・JPEG画像ストリーム、PySide6ビューアー。
 
-v0.2.0 では、機器名 `"CapInspector"` から同期・非同期の gRPC クライアントを選べます。
-検査条件と判定方法はローカルと共通です。
+v0.2.0 から DeviceProxy Factory に対応し、登録名 `"CapInspector"` で同期・非同期の
+gRPC クライアントを選べます。検査条件と判定方法はローカルと共通です。
+v0.2.1 で、Factory の型補完を更新するモジュールの同梱漏れを修正しました。
 
 ## インストール
 
@@ -29,7 +30,36 @@ v0.2.0 では、機器名 `"CapInspector"` から同期・非同期の gRPC ク�
 pip install cap_inspector
 ```
 
-[環境構築と接続設定](https://ohara-lab-su.github.io/cap_inspector/ja/guide.html)
+## DeviceProxy Factory の導入と型補完
+
+### 0.2.0 以前から更新する場合
+
+0.2.0 は共通の `DeviceProxy` で検査できますが、型更新用の `install-pyi.py` が
+含まれていません。補完を使うには cap_inspector 0.2.1 以上と
+device-proxy-factory 0.0.2 以上が必要です。検査コードの変更は不要です。
+
+両パッケージが配布元で利用可能になったら、pip で次のように更新します。
+Factory も依存関係として更新されます。配布元に必要な版がない場合は、
+[2つの wheel を使う更新手順](https://ohara-lab-su.github.io/cap_inspector/ja/guide.html#upgrade) を参照してください。
+
+```bash
+pip install --upgrade "cap_inspector>=0.2.1"
+```
+
+### 新規導入・更新後に型補完を設定する
+
+IDE で共通の `DeviceProxy` の戻り型を補完するには、インストール後に
+IDE と同じ Python で次のコマンドを一度実行します。pip は自動実行しません。
+
+```bash
+python -m cap_inspector.install-pyi
+```
+
+このコマンドは CapInspector の型情報だけを更新し、他機器の型情報を保持します。
+登録内容の変更時や別の Python 環境で補完を使うときは、同じコマンドを実行します。
+サーバーの起動や検査のたびに実行する必要はありません。
+
+[利用ガイド](https://ohara-lab-su.github.io/cap_inspector/ja/guide.html) で補完の確認方法と接続手順を説明します。
 
 ## クイックスタート：ローカル検査
 
@@ -109,7 +139,7 @@ python examples/server_example.py
 python examples/gui_client.py
 ```
 
-### DeviceProxy で遠隔検査する
+### DeviceProxy Factory で遠隔検査する
 
 `cap_inspector.server_grpc` の読み込みで、gRPC に `CapInspector` が登録されます。
 共通の `DeviceProxy` はこの登録を使ってクライアントを選択します。

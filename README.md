@@ -30,8 +30,10 @@ assumed to be implemented.
 - **Remote operation:** inspection, configuration, JPEG streaming via
   `grpc-frame`, and a PySide6 viewer.
 
-In v0.2.0, use the name `"CapInspector"` to select a synchronous or asynchronous
-gRPC client. Both use the same inspection criteria as local operation.
+DeviceProxy Factory support began in v0.2.0. Use `"CapInspector"` to select
+a synchronous or asynchronous gRPC client. Both use the same inspection
+criteria as local operation. Version 0.2.1 restores the missing module for
+updating Factory type completion.
 
 ## Installation
 
@@ -39,7 +41,37 @@ gRPC client. Both use the same inspection criteria as local operation.
 pip install cap_inspector
 ```
 
-[Setup and connection settings](https://ohara-lab-su.github.io/cap_inspector/en/guide.html)
+## DeviceProxy Factory setup and type completion
+
+### Upgrading from 0.2.0 or earlier
+
+Version 0.2.0 supports inspection through the shared `DeviceProxy` but lacks
+`install-pyi.py`. Type completion requires cap_inspector 0.2.1 or later and
+device-proxy-factory 0.0.2 or later. Existing 0.2.0 inspection code still works.
+
+Once both versions are available from your package index, use the command
+below. pip updates the Factory dependency as needed. If the index lacks either
+version, follow the [two-wheel upgrade instructions](https://ohara-lab-su.github.io/cap_inspector/en/guide.html#upgrade).
+
+```bash
+pip install --upgrade "cap_inspector>=0.2.1"
+```
+
+### Enable completion after installation or upgrade
+
+For IDE completion of the shared `DeviceProxy` return type, run the following
+command once after installation, using the Python interpreter selected in
+your IDE. pip does not run this step automatically.
+
+```bash
+python -m cap_inspector.install-pyi
+```
+
+This updates only CapInspector types and preserves other devices' declarations.
+Repeat the command if the registration changes or you use another Python
+environment. Server restarts and inspections require no type update.
+
+See the [user guide](https://ohara-lab-su.github.io/cap_inspector/en/guide.html) to verify completion and connect to the server.
 
 ## Quick start: local inspection
 
@@ -129,7 +161,7 @@ python examples/server_example.py
 python examples/gui_client.py
 ```
 
-### Remote inspection with DeviceProxy
+### Remote inspection with DeviceProxy Factory
 
 Importing `cap_inspector.server_grpc` registers `CapInspector` with gRPC.
 The common `DeviceProxy` uses that registration to select the client.

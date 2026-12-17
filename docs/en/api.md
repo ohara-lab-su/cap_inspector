@@ -34,11 +34,12 @@ The device registration and the caller's `async_mode` select the client.
 The package includes `py.typed` and these stubs. After a public API change,
 maintainers run `python -m cap_inspector.server_grpc.make_pyi` to regenerate all
 three declarations through `grpc_frame.make_pyi`. Users can use them directly.
-Return type inference from a name passed to the shared Factory depends on the
-Factory's own type information.
 
-Factory 0.0.1 declares the legacy `CapInspectorClient` in `core.pyi` for
-`"CapInspector"` when `async_mode` is omitted or set to `False`. IDEs using
-that stub may suggest methods for a different client. The device-level
-`from cap_inspector.server_grpc import DeviceProxy` provides overloads
-matching the table above.
+### DeviceProxy Factory return types
+
+As described in the [user guide](guide.md), run `python -m cap_inspector.install-pyi`.
+The module reads the gRPC registration and passes it to
+`device_proxy_factory.make_pyi.update_device_stub`, introduced in Factory 0.0.2.
+The generated `device_proxy_factory-stubs/core.pyi` maps the name and
+`async_mode` to the dedicated clients in the table. Method signatures come
+from the device package. Updating completion leaves runtime selection unchanged.

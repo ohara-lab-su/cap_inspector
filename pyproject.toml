@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cap_inspector"
-version = "0.2.0"
+version = "0.2.1"
 description = "OpenCV bottle cap inspection with synchronous and asynchronous gRPC DeviceProxy clients"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -14,7 +14,7 @@ dependencies = [
     "opencv-python",
     "PySide6",
     "grpc-frame>=0.6.0",
-    "device-proxy-factory>=0.0.1,!=0.2.0",
+    "device-proxy-factory>=0.0.2",
     "xlogger-py",
 ]
 
@@ -22,4 +22,4 @@ dependencies = [
 where = ["src"]
 
 [tool.setuptools.package-data]
-cap_inspector = ["py.typed", "server_grpc/*.pyi"]
+cap_inspector = ["install-pyi.py", "py.typed", "server_grpc/*.pyi"]

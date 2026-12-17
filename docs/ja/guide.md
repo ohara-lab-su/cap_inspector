@@ -4,10 +4,88 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
 
-## 環境構築と接続先
+## DeviceProxy Factory の導入と型補完
 
-Python 3.10 以上で `pip install cap_inspector` を実行します。
-ソースから開発する場合はリポジトリ直下で `pip install -e .` を実行します。
+### 1. 新規導入または更新を選ぶ
+
+Python 3.10 以上を使います。型補完には cap_inspector 0.2.1 以上と
+device-proxy-factory 0.0.2 以上が必要です。0.2.0 には型更新モジュールがないため、
+Factory だけを更新しても補完を設定できません。次のうち該当する手順を一つ実行します。
+
+#### 配布元に両方の対応版がある場合
+
+新規導入では次を実行します。pip が必要な Factory も導入します。
+
+```bash
+pip install cap_inspector
+```
+
+0.2.0 以前を pip で導入済みの場合は、次のコマンドで更新します。
+
+```bash
+pip install --upgrade "cap_inspector>=0.2.1"
+```
+
+(upgrade)=
+#### 手元の wheel で導入・更新する場合
+
+配布元に必要な版がない場合は、次の2ファイルを同じディレクトリに置き、
+そのディレクトリで実行します。ほかの依存パッケージが不足している場合、
+pip は設定済みの配布元から取得します。
+
+```bash
+pip install --upgrade ./device_proxy_factory-0.0.2-py3-none-any.whl ./cap_inspector-0.2.1-py3-none-any.whl
+```
+
+#### 更新結果を確認する
+
+次のコマンドの出力で、両方の `Version` と `Location` を確認します。
+IDE で使う Python に必要な版が入っていれば、次回からは型補完だけを更新できます。
+
+```bash
+python -m pip show cap_inspector device-proxy-factory
+```
+
+### 2. 型補完を更新する
+
+IDE で共通の `DeviceProxy` の戻り型を補完するには、インストール後に
+IDE と同じ Python で次のコマンドを一度実行します。pip は自動実行しません。
+
+```bash
+python -m cap_inspector.install-pyi
+```
+
+このコマンドは CapInspector の型情報だけを更新し、他機器の型情報を保持します。
+登録内容の変更時や別の Python 環境で補完を使うときは、同じコマンドを実行します。
+サーバーの起動や検査のたびに実行する必要はありません。
+
+作業ディレクトリは任意です。機器名、出力先、オプションを指定する必要はありません。
+実行中の Python に対応する `device_proxy_factory-stubs/core.pyi` に戻り型が記録されます。
+型更新にはカメラもサーバーも不要で、パッケージの再インストールも行いません。
+
+### 3. IDE で戻り型を確認する
+
+以下のコードをエディターに入力して、`client` の推論型を確認します。
+コードを実行するとサーバーへ接続するため、補完の確認だけなら実行は不要です。
+
+```python
+import cap_inspector.server_grpc
+from device_proxy_factory import DeviceProxy
+
+client = DeviceProxy("CapInspector")
+```
+
+省略時と `async_mode=True` では `AsyncCapInspectorClient`、`async_mode=False`
+では `SyncCapInspectorClient` と表示されます。[API と型情報](api.md) に対応表があります。
+アプリケーションでも上記の import を使います。機器の登録はそのプロセスで
+`cap_inspector.server_grpc` を読み込むときに行われます。
+
+モジュールが見つからない場合は、IDE とコマンドが同じ Python を参照しているか、
+その環境の cap_inspector が `install-pyi.py` を含むか確認してください。
+`update_device_stub` を読み込めない場合は、Factory の導入版が 0.0.2 以上か確認します。
+
+## サーバーの起動と接続先
+
 サンプルはソースの `examples/` にあります。
 
 カメラ側で `examples/server_example.py` の `HOST`、`PORT`、`camera_id` を確認し、

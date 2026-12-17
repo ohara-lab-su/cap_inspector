@@ -12,9 +12,11 @@ mkdir -p "$BUILD_DIR"
 for lang in en ja; do
     rm -rf "$DOCS_DIR/$lang/api"
     mkdir -p "$DOCS_DIR/$lang/api"
+    # install-pyi は利用ガイドで説明する実行専用モジュール。autodoc はハイフンを扱えない。
     sphinx-apidoc --force --module-first \
         -o "$DOCS_DIR/$lang/api" \
-        "$PROJECT_DIR/src/cap_inspector"
+        "$PROJECT_DIR/src/cap_inspector" \
+        "$PROJECT_DIR/src/cap_inspector/install-pyi.py"
 done
 
 # English is also served at the Pages root.

@@ -4,10 +4,93 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
 
-## Setup and connection settings
+## DeviceProxy Factory setup and type completion
 
-Use Python 3.10 or later and run `pip install cap_inspector`. For development,
-run `pip install -e .` in the repository root. The source tree includes `examples/`.
+### 1. Choose an installation or upgrade path
+
+Use Python 3.10 or later. Completion requires cap_inspector 0.2.1 or later
+and device-proxy-factory 0.0.2 or later. Updating only the Factory leaves
+cap_inspector 0.2.0 without the type update module. Choose one path below.
+
+#### When both versions are available from your package index
+
+For a new installation, run the following command. pip also installs the
+required Factory dependency.
+
+```bash
+pip install cap_inspector
+```
+
+To upgrade an existing pip installation of 0.2.0 or earlier, run this command.
+
+```bash
+pip install --upgrade "cap_inspector>=0.2.1"
+```
+
+(upgrade)=
+#### Installing or upgrading from local wheels
+
+If your package index lacks either release, put both wheel files in one
+directory and run the following command there. pip may still need your
+configured index for other dependencies.
+
+```bash
+pip install --upgrade ./device_proxy_factory-0.0.2-py3-none-any.whl ./cap_inspector-0.2.1-py3-none-any.whl
+```
+
+#### Verify the installation
+
+Check the `Version` and `Location` fields for both packages. Once the required
+versions are installed in the interpreter used by your IDE, subsequent
+type updates only require step 2.
+
+```bash
+python -m pip show cap_inspector device-proxy-factory
+```
+
+### 2. Update type completion
+
+For IDE completion of the shared `DeviceProxy` return type, run the following
+command once after installation, using the Python interpreter selected in
+your IDE. pip does not run this step automatically.
+
+```bash
+python -m cap_inspector.install-pyi
+```
+
+This updates only CapInspector types and preserves other devices' declarations.
+Repeat the command if the registration changes or you use another Python
+environment. Server restarts and inspections require no type update.
+
+Run it from any directory without arguments or paths. It writes return types
+to `device_proxy_factory-stubs/core.pyi` for the selected Python interpreter.
+The update needs no camera or server and does not reinstall packages.
+
+### 3. Verify the return type in your IDE
+
+Enter this code in the editor and inspect the inferred type of `client`.
+Running it connects to the server. You can check completion without running it.
+
+```python
+import cap_inspector.server_grpc
+from device_proxy_factory import DeviceProxy
+
+client = DeviceProxy("CapInspector")
+```
+
+The expected type is `AsyncCapInspectorClient` by default and with
+`async_mode=True`. With `async_mode=False`, expect `SyncCapInspectorClient`.
+See the [API and typing table](api.md). Keep both imports in your application.
+Importing `cap_inspector.server_grpc` registers the device in that process.
+
+If the module is missing, check that your IDE and command use the same
+Python interpreter and that cap_inspector includes `install-pyi.py`.
+If `update_device_stub` cannot be imported, check that the installed
+Factory version is at least 0.0.2.
+
+## Starting the server and connecting
+
+The source tree includes `examples/`.
 
 Check `HOST`, `PORT` and `camera_id` in `examples/server_example.py` on the camera
 host and run `python examples/server_example.py`. The default listener at

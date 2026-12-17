@@ -4,9 +4,22 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
 
+## 0.2.1
+
+### DeviceProxy Factory の型補完に関する重大な不具合の修正
+
+- 0.2.0 では `install-pyi.py` が欠けていたため、インストール後に
+  `python -m cap_inspector.install-pyi` で共通 Factory の型補完を更新できませんでした。
+  0.2.1 ではこのモジュールを同梱し、`device-proxy-factory>=0.0.2` を必須にしました。
+- 更新後、IDE と同じ Python で上記のコマンドを一度実行してください。
+  他機器の型情報を保持し、CapInspector の戻り型を更新します。
+  実行時の機器登録、同期・非同期の選択、検査処理は変わりません。
+
+[0.2.0 からの更新手順](docs/ja/guide.md)
+
 ## 0.2.0
 
-### DeviceProxy 対応
+### DeviceProxy Factory 対応
 
 - 検査スクリプトと GUI で共通の生成方法を使えるように、`cap_inspector.server_grpc` の
   読み込み時に `CapInspector` を gRPC に登録します。共通の `DeviceProxy` がこの登録を使います。
@@ -19,8 +32,7 @@
 
 ### 配布と型情報
 
-- `grpc-frame>=0.6.0` と `device-proxy-factory>=0.0.1,!=0.2.0` を使用します。
-  Factory の旧版 0.2.0 は gRPC の登録を参照できないため除外しました。
+- `grpc-frame>=0.6.0` と `device-proxy-factory` を依存関係に追加しました。
 - 同期・非同期・従来の3クライアントの型スタブと `py.typed` を同梱します。
   従来の型宣言も引数なしの `is_open()`、`is_closed()` に合わせました。
 
