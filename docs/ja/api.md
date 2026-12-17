@@ -29,9 +29,12 @@ JSON保存・読込には `save_parameters()` と `load_parameters()` を使用�
 配布物には `py.typed` と上記の型宣言を含めます。開発時に公開操作を変更した場合は、
 `python -m cap_inspector.server_grpc.make_pyi` で `grpc_frame.make_pyi` を呼び出し、
 3クライアントの宣言を再生成します。通常の利用時にこの操作は不要です。
-共通 Factory で登録名から戻り型を推論できる範囲は、Factory 側の型情報に依存します。
 
-Factory 0.0.1 の `core.pyi` では、`"CapInspector"` の引数省略時と
-`async_mode=False` の戻り型が従来の `CapInspectorClient` です。
-IDE がこの宣言を参照すると、実際に選ばれるクライアントと補完候補が異なる場合があります。
-機器側の `from cap_inspector.server_grpc import DeviceProxy` には上表に対応する型宣言があります。
+### DeviceProxy Factory の戻り型
+
+[利用ガイド](guide.md) に従って `python -m cap_inspector.install-pyi` を実行すると、
+機器側のモジュールが gRPC の登録を取得し、Factory 0.0.2 で追加された
+`device_proxy_factory.make_pyi.update_device_stub` に渡します。
+生成される `device_proxy_factory-stubs/core.pyi` は、登録名と `async_mode` に応じて
+上表の専用クライアント型を参照します。個々の操作の署名は機器側の型宣言が提供します。
+型補完の更新は実行時のクライアント選択に影響しません。
