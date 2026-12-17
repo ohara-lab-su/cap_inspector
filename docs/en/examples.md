@@ -1,6 +1,11 @@
 # Examples
 
-The `examples/` directory contains executable scripts. Adjust the `HOST`, `PORT` and camera settings in each script before use.
+[![en](https://img.shields.io/badge/lang-en-red.svg)](https://ohara-lab-su.github.io/cap_inspector/en/examples.html) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://ohara-lab-su.github.io/cap_inspector/ja/examples.html)
+
+[![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
+
+The `examples/` directory contains executable scripts. Adjust the `HOST`, `PORT`
+and camera settings in each script before use.
 
 ## Local inspection
 
@@ -8,57 +13,54 @@ The `examples/` directory contains executable scripts. Adjust the `HOST`, `PORT`
 from cap_inspector import CapInspector
 
 inspector = CapInspector(current_mode="closed")
-try:
-    passed = inspector.inspect("closed")
-    print(passed, inspector.is_closed(), inspector.is_open())
-finally:
-    inspector.release()
+passed = inspector.inspect("closed")
+print(passed, inspector.is_closed(), inspector.is_open())
+inspector.release()
 ```
 
 ## gRPC server and client
 
-Run `python examples/server_example.py` on the camera host and `python examples/client_example.py` on the client. The client uses `CapInspectorClient`, which exposes remote inspection and state queries.
+Run `python examples/server_example.py` on the camera host and `python
+examples/client_example.py` on the client. The client uses
+`SyncCapInspectorClient`, which exposes remote inspection and state queries.
 
 ## GUI
 
-Run `python examples/gui_client.py` after starting the server. This is the remote operational viewer. The local viewer and `CapInspector.run()` are for testing.
+Run `python examples/gui_client.py` after starting the server. This is the
+remote operational viewer. The local viewer and `CapInspector.run()` are for
+testing.
 
 ## Parameters
 
-`examples/parameter_client.py` demonstrates JSON synchronization, while `examples/set_parameters_client.py` demonstrates individual and bulk parameter updates. See `examples/cap_inspector_parameters.json` for a configuration sample.
+`examples/parameter_client.py` demonstrates JSON synchronization, while
+`examples/set_parameters_client.py` demonstrates individual and bulk parameter
+updates. See `examples/cap_inspector_parameters.json` for a configuration
+sample.
 
-## Local inspection / ローカル検査
+## Synchronous open-cap inspection
 
-```python
-from cap_inspector import CapInspector
-
-inspector = CapInspector(camera_id=0, current_mode="closed")
-try:
-    result = inspector.inspect("closed")
-    print(result, inspector.get_status())
-    print(inspector.get_lift_mm())
-finally:
-    inspector.release()
-```
-
-## Remote inspection / 遠隔検査
-
-Start `python examples/server_example.py` on the camera computer, then use the following client after setting the server address. / カメラ側でサーバーを起動し、接続先を指定します。
+[Configure the server](guide.md) and start it. This example keeps synchronous
+calls and displays the result of `inspect("opened")` and the latest status.
 
 ```python
-from cap_inspector import CapInspectorClient
+# from cap_inspector import CapInspectorClient
+# from cap_inspector.server_grpc import DeviceProxy
+import cap_inspector.server_grpc  # noqa: F401
+from device_proxy_factory import DeviceProxy
 
-client = CapInspectorClient("127.0.0.1", 50051)
-try:
-    client.start_camera()
-    result = client.inspect("opened")
-    print(result, client.is_open(), client.get_status())
-finally:
-    client.stop_camera()
-    client.close()
+# client = CapInspectorClient("127.0.0.1", 50051)
+client = DeviceProxy("CapInspector", "127.0.0.1", 50051, async_mode=False)
+result = client.inspect("opened")
+print(result, client.is_open(), client.get_status())
 ```
 
-## Configuration / 設定
+## Change and save settings
+
+Continue with the synchronous client above. `examples/roi_client.py` changes the
+rim position (px) and scale (px/mm). The JSON file is saved in the client's
+working directory. `examples/parameter_client.py` loads the file, applies it to
+the server and overwrites it with current values. Run it from `examples/` to use
+the bundled file.
 
 ```python
 client.set_parameters({
@@ -72,10 +74,34 @@ print(client.get_parameters())
 client.save_parameters("cap_inspector_parameters.json")
 ```
 
-## Remote viewer / 遠隔ビューアー
+## Asynchronous closed-cap inspection
 
-```bash
-python examples/gui_client.py
+Omitting `async_mode` selects the asynchronous client. Construct it without `await`.
+
+```python
+import asyncio
+
+import cap_inspector.server_grpc
+from device_proxy_factory import DeviceProxy
+
+
+async def main():
+    client = DeviceProxy("CapInspector")
+    passed = await client.inspect("closed")
+    print(passed, await client.get_status())
+
+
+asyncio.run(main())
 ```
 
-The example scripts define the server address and configuration at the top of each file. / 各スクリプトの冒頭でサーバーアドレスと設定値を指定します。
+## Receive JPEG data and results
+
+Inside `main()`, after creating the client, use this loop to report the first
+item. Each frame updates the inspection state, which affects other clients
+reading the same server's status. Use `for` with a synchronous client.
+
+```python
+async for item in client.image_stream():
+    print(len(item["image"]), item["is_safe"], item["reason"])
+    break
+```

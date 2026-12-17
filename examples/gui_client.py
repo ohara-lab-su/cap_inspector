@@ -1,7 +1,10 @@
 #!/usr/bin/env python
 """gRPC 接続による CapInspector 本番用ビューアー。"""
 
-from cap_inspector.server_grpc import CapInspectorClient
+# from cap_inspector.server_grpc import CapInspectorClient
+# from cap_inspector.server_grpc import DeviceProxy
+import cap_inspector.server_grpc  # noqa: F401
+from device_proxy_factory import DeviceProxy
 from cap_inspector.viewer import run_viewer
 
 
@@ -12,7 +15,8 @@ INTERVAL_SEC = 0.1
 
 
 def main() -> None:
-    client = CapInspectorClient(HOST, PORT)
+    # client = CapInspectorClient(HOST, PORT)
+    client = DeviceProxy("CapInspector", HOST, PORT, async_mode=False)
     try:
         run_viewer(
             inspector=client,
