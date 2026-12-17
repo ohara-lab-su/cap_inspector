@@ -1,28 +1,35 @@
 # cap_inspector
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/cap_inspector/blob/main/README.md) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/cap_inspector/blob/main/README.ja.md) [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](README.ja.md)
 
-**cap_inspector** は、カメラ画像からボトルキャップの開閉状態を検査するPythonパッケージです。OpenCVによる画像認識、ローカル検査、gRPCを介した遠隔検査・画像配信、GUIによる状態確認を提供します。
+[![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
 
-本プロジェクトの中心は、キャップの色を変更することではなく、**検出候補の形状・傾き・位置を組み合わせ、開閉判定の幾何学的基準を明示することで、検査を安定させること**です。照明の変動による認識失敗を抑え、撮影条件と判定条件を管理しやすくします。赤色・黒色キャップを対象とする用途を想定していますが、現在の実装で確認できる色抽出処理は赤色用HSVマスクです。黒色用の検出処理が実装済みであるとは扱いません。
+**cap_inspector** は、カメラ画像からボトルキャップの開閉状態を検査するPythonパッケージです。OpenCVによる画像認識、ローカル検査、
+gRPCを介した遠隔検査・画像配信、GUIによる状態確認を提供します。
+
+**検出候補の形状・傾き・位置を組み合わせ、開閉判定の幾何学的基準を明示することで、検査を安定させること**を目的としています。照明の変動による認識失敗を抑え、
+撮影条件と判定条件を管理しやすくします。赤色・黒色キャップを対象とする用途を想定していますが、現在の実装で確認できる色抽出処理は赤色用HSVマスクです。
+黒色用の検出処理が実装済みであるとは扱いません。
 
 ## 主な機能
 
 - **画像認識**：HSVマスク、モルフォロジー処理、輪郭抽出、回転矩形による形状・傾き判定。
 - **開閉検査**：キャップ底面と瓶の基準線との距離をmmに換算し、開栓・閉栓それぞれの許容範囲で評価。
-- **結果の再利用**：`inspect()` が1回の撮影と判定を実行し、`is_open()` / `is_closed()` はその結果を参照。問い合わせ時に再撮影しません。
+- **結果の再利用**：`inspect()` が1回の撮影と判定を実行し、`is_open()` / `is_closed()` はその結果を参照。
+  問い合わせ時に再撮影しません。
 - **設定管理**：判定基準、画素換算、カメラ番号を実行中に変更し、JSONに保存・復元。
 - **遠隔操作**：`grpc-frame` による検査・パラメータ変更・JPEG画像ストリーム、PySide6ビューアー。
 
+v0.2.0 では、機器名 `"CapInspector"` から同期・非同期の gRPC クライアントを選べます。
+検査条件と判定方法はローカルと共通です。
+
 ## インストール
 
-プロジェクトのルートで実行します。
-
 ```bash
-pip install .
+pip install cap_inspector
 ```
 
-開発時は `pip install -e .` を利用できます。依存パッケージの配布名 `grpc-frame` / `xlogger-py` と、Pythonのimport名 `grpc_frame` / `x_logger` は異なります。
+[環境構築と接続設定](https://ohara-lab-su.github.io/cap_inspector/ja/guide.html)
 
 ## クイックスタート：ローカル検査
 
@@ -35,18 +42,18 @@ inspector = CapInspector(
     MM_TO_PIXEL=4.0,
     current_mode="closed",
 )
-try:
-    passed = inspector.inspect("closed")
-    print("Closed inspection:", passed)
-    print("Closed:", inspector.is_closed())
-    print("Opened:", inspector.is_open())
-    print("Status:", inspector.get_status())
-    print("Lift (mm):", inspector.get_lift_mm())
-finally:
-    inspector.release()
+passed = inspector.inspect("closed")
+print("Closed inspection:", passed)
+print("Closed:", inspector.is_closed())
+print("Opened:", inspector.is_open())
+print("Status:", inspector.get_status())
+print("Lift (mm):", inspector.get_lift_mm())
+inspector.release()
 ```
 
-`inspect("closed")` は閉栓条件で検査し、`inspect("opened")` は開栓条件で検査します。両者とも認識結果から開栓・閉栓フラグを更新します。`is_open()` と `is_closed()` は直近の検査結果を返すだけで、再判定は行いません。未検査・検出失敗と「条件を満たさない」は `get_status()` などを併せて確認してください。
+`inspect("closed")` は閉栓条件で検査し、`inspect("opened")` は開栓条件で検査します。
+両者とも認識結果から開栓・閉栓フラグを更新します。`is_open()` と `is_closed()` は直近の検査結果を返すだけで、再判定は行いません。
+未検査・検出失敗と「条件を満たさない」は `get_status()` などを併せて確認してください。
 
 ## 画像認識アルゴリズム
 
@@ -70,7 +77,9 @@ lift_mm = (BOTTLE_RIM_Y - cap_bottom_y) / MM_TO_PIXEL
 | `TARGET_OPEN_MM` | 3.5 mm | 開栓時の目標浮き量 |
 | `TOLERANCE_MM` | 1.0 mm | 各目標値に対する許容差 |
 
-閉栓・開栓とも、計算した浮き量がそれぞれの目標値の±許容差に入るかを評価します。これは単なる色領域の有無による判定ではありません。**照明条件の変化を完全に補償する方式ではない**ため、HSV閾値とカメラ設置・基準線の整合が必要です。現在の実装では複数候補を処理し、代表状態には最後の候補の結果を保持します。
+閉栓・開栓とも、計算した浮き量がそれぞれの目標値の±許容差に入るかを評価します。これは単なる色領域の有無による判定ではありません。
+**照明条件の変化を完全に補償する方式ではない**ため、HSV閾値とカメラ設置・基準線の整合が必要です。現在の実装では複数候補を処理し、
+代表状態には最後の候補の結果を保持します。
 
 ## 実行中のパラメータ変更
 
@@ -88,7 +97,8 @@ inspector.save_parameters("cap_inspector_parameters.json")
 inspector.load_parameters("cap_inspector_parameters.json")
 ```
 
-カメラの位置・画角を変更した場合は `BOTTLE_RIM_Y` と `MM_TO_PIXEL` を再確認してください。モードの変更は検査条件の変更であり、状態取得メソッドによる再検査は発生しません。
+カメラの位置・画角を変更した場合は `BOTTLE_RIM_Y` と `MM_TO_PIXEL` を再確認してください。モードの変更は検査条件の変更であり、
+状態取得メソッドによる再検査は発生しません。
 
 ## gRPCサーバーと遠隔GUI
 
@@ -99,22 +109,47 @@ python examples/server_example.py
 python examples/gui_client.py
 ```
 
-Pythonクライアントからも操作できます。
+### DeviceProxy で遠隔検査する
+
+`cap_inspector.server_grpc` の読み込みで、gRPC に `CapInspector` が登録されます。
+共通の `DeviceProxy` はこの登録を使ってクライアントを選択します。
+`async_mode` を省略するか `True` を指定すると、`AsyncCapInspectorClient` を生成します。
+検査・設定には `await`、画像配信には `async for` を使います。
+`async_mode=False` を指定すると、同期クライアント `SyncCapInspectorClient` を生成します。
 
 ```python
-from cap_inspector import CapInspectorClient
+# from cap_inspector import CapInspectorClient
+# from cap_inspector.server_grpc import DeviceProxy
+import cap_inspector.server_grpc  # noqa: F401
+from device_proxy_factory import DeviceProxy
 
-client = CapInspectorClient("127.0.0.1", 50051)
-try:
-    client.start_camera()
-    print(client.inspect("closed"))
-    print(client.get_status())
-finally:
-    client.stop_camera()
-    client.close()
+# client = CapInspectorClient("127.0.0.1", 50051)
+client = DeviceProxy("CapInspector", "127.0.0.1", 50051, async_mode=False)
+print(client.inspect("closed"))
+print(client.get_status())
 ```
 
-`examples/client_example.py` は遠隔検査、`examples/parameter_client.py` はJSONによる設定の送受信、`examples/set_parameters_client.py` は個別setterと一括設定、`examples/gui_client.py` は遠隔GUIを示します。gRPCクライアントの `.pyi` 型スタブは配布側で生成・同梱するもので、利用者による生成は不要です。
+同じサーバーで非同期に検査する場合は次のように書けます。
+
+```python
+import asyncio
+
+import cap_inspector.server_grpc
+from device_proxy_factory import DeviceProxy
+
+
+async def main():
+    client = DeviceProxy("CapInspector")
+    passed = await client.inspect("closed")
+    print(passed, await client.get_status())
+
+
+asyncio.run(main())
+```
+
+従来の `CapInspectorClient` の直接生成も利用できます。
+[利用例](https://ohara-lab-su.github.io/cap_inspector/ja/examples.html) では画像配信、GUI、設定変更と JSON の保存先を説明します。
+[API と型情報](https://ohara-lab-su.github.io/cap_inspector/ja/api.html) では3種類のクライアントの型宣言を説明します。
 
 ## API早見表
 

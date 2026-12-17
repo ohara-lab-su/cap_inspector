@@ -1,28 +1,45 @@
 # cap_inspector
 
-[![en](https://img.shields.io/badge/lang-en-red.svg)](https://github.com/ohara-lab-su/cap_inspector/blob/main/README.md) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](https://github.com/ohara-lab-su/cap_inspector/blob/main/README.ja.md) [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
+[![en](https://img.shields.io/badge/lang-en-red.svg)](README.md) [![ja](https://img.shields.io/badge/lang-ja-yellow.svg)](README.ja.md)
 
-**cap_inspector** is a Python package for inspecting whether bottle caps are open or closed using camera images. It combines OpenCV-based inspection, local operation, gRPC remote control and image streaming, and a GUI viewer.
+[![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/en/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/en/)
 
-Its principal goal is **stable, reproducible inspection through explicit geometric criteria**, not changing the color of the cap. Candidate regions are assessed by shape, tilt, and position; the cap's lift relative to a bottle reference line is then compared with defined acceptance intervals. This approach aims to reduce failures caused by lighting variation. The project targets applications involving red and black caps, but the color-segmentation implementation currently verified in the code uses HSV thresholds for **red** caps; black-cap segmentation should not be assumed to be implemented.
+**cap_inspector** is a Python package for inspecting whether bottle caps are
+open or closed using camera images. It combines OpenCV-based inspection, local
+operation, gRPC remote control and image streaming, and a GUI viewer.
+
+Its principal goal is **stable, reproducible inspection through explicit
+geometric criteria**. Candidate regions are assessed by shape, tilt, and
+position; the cap's lift relative to a bottle reference line is then compared
+with defined acceptance intervals. This approach aims to reduce failures caused
+by lighting variation. The project targets applications involving red and black
+caps, but the color-segmentation implementation currently verified in the code
+uses HSV thresholds for **red** caps; black-cap segmentation should not be
+assumed to be implemented.
 
 ## Features
 
-- **Image processing:** HSV segmentation, morphological filtering, contours, and rotated-rectangle geometry.
-- **Open/closed inspection:** lift measured in millimeters against separate open and closed acceptance intervals.
-- **Cached results:** `inspect()` performs acquisition and classification; `is_open()` / `is_closed()` read the latest flags without acquiring another frame.
+- **Image processing:** HSV segmentation, morphological filtering, contours, and
+  rotated-rectangle geometry.
+- **Open/closed inspection:** lift measured in millimeters against separate open
+  and closed acceptance intervals.
+- **Cached results:** `inspect()` performs acquisition and classification;
+  `is_open()` / `is_closed()` read the latest flags without acquiring another
+  frame.
 - **Configuration:** runtime parameter updates and JSON import/export.
-- **Remote operation:** inspection, configuration, JPEG streaming via `grpc-frame`, and a PySide6 viewer.
+- **Remote operation:** inspection, configuration, JPEG streaming via
+  `grpc-frame`, and a PySide6 viewer.
+
+In v0.2.0, use the name `"CapInspector"` to select a synchronous or asynchronous
+gRPC client. Both use the same inspection criteria as local operation.
 
 ## Installation
 
-From the project root:
-
 ```bash
-pip install .
+pip install cap_inspector
 ```
 
-For development, use `pip install -e .`. The distribution names `grpc-frame` and `xlogger-py` differ from their import names `grpc_frame` and `x_logger`.
+[Setup and connection settings](https://ohara-lab-su.github.io/cap_inspector/en/guide.html)
 
 ## Quick start: local inspection
 
@@ -35,28 +52,33 @@ inspector = CapInspector(
     MM_TO_PIXEL=4.0,
     current_mode="closed",
 )
-try:
-    passed = inspector.inspect("closed")
-    print("Closed inspection:", passed)
-    print("Closed:", inspector.is_closed())
-    print("Opened:", inspector.is_open())
-    print("Status:", inspector.get_status())
-    print("Lift (mm):", inspector.get_lift_mm())
-finally:
-    inspector.release()
+passed = inspector.inspect("closed")
+print("Closed inspection:", passed)
+print("Closed:", inspector.is_closed())
+print("Opened:", inspector.is_open())
+print("Status:", inspector.get_status())
+print("Lift (mm):", inspector.get_lift_mm())
+inspector.release()
 ```
 
-Use `inspect("closed")` to test the closed condition and `inspect("opened")` for the open condition. Both update the open and closed flags using the same frame. `is_open()` and `is_closed()` only read the latest inspection result. Use `get_status()` to distinguish unavailable inspection information from a failed acceptance test.
+Use `inspect("closed")` to test the closed condition and `inspect("opened")` for
+the open condition. Both update the open and closed flags using the same frame.
+`is_open()` and `is_closed()` only read the latest inspection result. Use
+`get_status()` to distinguish unavailable inspection information from a failed
+acceptance test.
 
 ## Recognition and classification algorithm
 
 The current red-cap detection pipeline is:
 
-1. Convert BGR to HSV and combine two red hue ranges (H: 0–10 and 170–180; S: 120–255; V: 70–255).
+1. Convert BGR to HSV and combine two red hue ranges (H: 0–10 and 170–180; S:
+   120–255; V: 70–255).
 2. Apply opening followed by closing with a 5×5 kernel to clean the mask.
 3. Extract external contours and evaluate those with area above 500 pixels².
-4. Fit `minAreaRect` to each candidate and require tilt below 3° and width/height ratio between 2.3 and 2.8.
-5. Determine the cap bottom from the two lower rectangle vertices and compute lift from the bottle reference line:
+4. Fit `minAreaRect` to each candidate and require tilt below 3° and
+   width/height ratio between 2.3 and 2.8.
+5. Determine the cap bottom from the two lower rectangle vertices and compute
+   lift from the bottle reference line:
 
 ```text
 lift_mm = (BOTTLE_RIM_Y - cap_bottom_y) / MM_TO_PIXEL
@@ -70,7 +92,12 @@ lift_mm = (BOTTLE_RIM_Y - cap_bottom_y) / MM_TO_PIXEL
 | `TARGET_OPEN_MM` | 3.5 mm | Open-cap target lift |
 | `TOLERANCE_MM` | 1.0 mm | Acceptance tolerance around each target |
 
-The calculated lift must fall within the respective target ± tolerance. Classification is therefore **not based solely on whether a colored region exists**. Lighting invariance is not guaranteed: thresholds, camera geometry, and the reference line must be appropriate for the installation. The current implementation processes multiple candidates and retains the last candidate as the representative result.
+The calculated lift must fall within the respective target ± tolerance.
+Classification is therefore **not based solely on whether a colored region
+exists**. Lighting invariance is not guaranteed: thresholds, camera geometry,
+and the reference line must be appropriate for the installation. The current
+implementation processes multiple candidates and retains the last candidate as
+the representative result.
 
 ## Runtime configuration
 
@@ -88,33 +115,61 @@ inspector.save_parameters("cap_inspector_parameters.json")
 inspector.load_parameters("cap_inspector_parameters.json")
 ```
 
-Recheck `BOTTLE_RIM_Y` and `MM_TO_PIXEL` after changing the camera position or field of view. Changing the inspection mode does not cause status getters to acquire new images.
+Recheck `BOTTLE_RIM_Y` and `MM_TO_PIXEL` after changing the camera position or
+field of view. Changing the inspection mode does not cause status getters to
+acquire new images.
 
 ## gRPC server and remote GUI
 
-Run the server and GUI client in separate terminals, adjusting `HOST` and `PORT` in the example scripts:
+Run the server and GUI client in separate terminals, adjusting `HOST` and `PORT`
+in the example scripts:
 
 ```bash
 python examples/server_example.py
 python examples/gui_client.py
 ```
 
-The API is also accessible from a Python client:
+### Remote inspection with DeviceProxy
+
+Importing `cap_inspector.server_grpc` registers `CapInspector` with gRPC.
+The common `DeviceProxy` uses that registration to select the client.
+Omitting `async_mode` or passing `True` selects `AsyncCapInspectorClient`.
+Use `await` for inspection and settings, and `async for` for image streams.
+Pass `async_mode=False` to select `SyncCapInspectorClient`.
 
 ```python
-from cap_inspector import CapInspectorClient
+# from cap_inspector import CapInspectorClient
+# from cap_inspector.server_grpc import DeviceProxy
+import cap_inspector.server_grpc  # noqa: F401
+from device_proxy_factory import DeviceProxy
 
-client = CapInspectorClient("127.0.0.1", 50051)
-try:
-    client.start_camera()
-    print(client.inspect("closed"))
-    print(client.get_status())
-finally:
-    client.stop_camera()
-    client.close()
+# client = CapInspectorClient("127.0.0.1", 50051)
+client = DeviceProxy("CapInspector", "127.0.0.1", 50051, async_mode=False)
+print(client.inspect("closed"))
+print(client.get_status())
 ```
 
-`examples/client_example.py` demonstrates remote inspection; `examples/parameter_client.py` demonstrates JSON synchronization; `examples/set_parameters_client.py` shows individual setters and bulk updates; and `examples/gui_client.py` launches the remote viewer. The `.pyi` type stub is generated and distributed by the package maintainer, not by end users.
+To inspect asynchronously against the same server, use the following code.
+
+```python
+import asyncio
+
+import cap_inspector.server_grpc
+from device_proxy_factory import DeviceProxy
+
+
+async def main():
+    client = DeviceProxy("CapInspector")
+    passed = await client.inspect("closed")
+    print(passed, await client.get_status())
+
+
+asyncio.run(main())
+```
+
+You can still instantiate `CapInspectorClient` directly.
+See [examples](https://ohara-lab-su.github.io/cap_inspector/en/examples.html) for streaming, the GUI, parameter updates
+and JSON files, and [API and typing](https://ohara-lab-su.github.io/cap_inspector/en/api.html) for the three client stubs.
 
 ## API quick reference
 

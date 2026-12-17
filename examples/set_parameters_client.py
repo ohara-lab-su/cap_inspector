@@ -1,7 +1,10 @@
 #!/usr/bin/env python
 """gRPC 経由で稼働中の CapInspector の認識パラメータを変更・確認する例。"""
 
-from cap_inspector import CapInspectorClient
+# from cap_inspector import CapInspectorClient
+# from cap_inspector.server_grpc import DeviceProxy
+import cap_inspector.server_grpc  # noqa: F401
+from device_proxy_factory import DeviceProxy
 
 HOST = "10.170.10.55"
 PORT = 50051
@@ -19,7 +22,8 @@ PARAMETERS = {
 
 
 def main() -> None:
-    client = CapInspectorClient(host=HOST, port=PORT)
+    # client = CapInspectorClient(host=HOST, port=PORT)
+    client = DeviceProxy("CapInspector", host=HOST, port=PORT, async_mode=False)
     try:
         print("変更前:", client.get_parameters())
 

@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 project = "cap_inspector"
-version = ""
-release = ""
+version = "0.2"
+release = "0.2.0"
 
 extensions = [
     "myst_parser",
