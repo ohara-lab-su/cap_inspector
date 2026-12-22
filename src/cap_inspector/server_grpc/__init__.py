@@ -6,7 +6,7 @@ AsyncCapInspectorClient、``async_mode=False`` では SyncCapInspectorClient を
 従来の CapInspectorClient も直接生成できる。
 """
 
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Any, Literal, overload, Optional, Union
 
 from grpc_frame import register_device_proxy
 
@@ -29,7 +29,7 @@ if TYPE_CHECKING:
     def DeviceProxy(
         device_class: Literal["CapInspector"],
         *args,
-        async_mode: Literal[True] | None = None,
+        async_mode: Optional[Literal[True]] = None,
         forward_logs: bool = True,
         **kwargs,
     ) -> AsyncCapInspectorClient: ...
@@ -47,10 +47,10 @@ if TYPE_CHECKING:
     def DeviceProxy(
         device_class: Literal["CapInspector"],
         *args,
-        async_mode: bool | None = None,
+        async_mode: Optional[bool] = None,
         forward_logs: bool = True,
         **kwargs,
-    ) -> AsyncCapInspectorClient | SyncCapInspectorClient: ...
+    ) -> Union[AsyncCapInspectorClient, SyncCapInspectorClient]: ...
 
     @overload
     def DeviceProxy(device_class: str, *args, **kwargs) -> Any: ...

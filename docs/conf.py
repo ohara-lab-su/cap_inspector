@@ -9,7 +9,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 project = "cap_inspector"
 version = "0.2"
-release = "0.2.1"
+release = "0.2.2"
 
 extensions = [
     "myst_parser",
