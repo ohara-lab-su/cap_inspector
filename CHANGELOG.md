@@ -11,6 +11,10 @@
   pyproject.toml.
   <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
 
+- Added a type update entry point for the shared Factory using the existing
+  device registration. Run `install-pyi.py` as a module or directly.
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## 0.2.1
 
 ### Critical fix for DeviceProxy Factory type completion

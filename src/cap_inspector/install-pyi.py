@@ -5,14 +5,23 @@
 パッケージのインストールや機器接続は行わない。
 """
 
-from grpc_frame import get_device_proxy_entry
+# modified by K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
+import sys
+from pathlib import Path
 
-import cap_inspector.server_grpc  # CapInspector を gRPC に登録する。
+
+def main() -> None:
+    """CapInspector の既存登録から型を更新する。"""
+    if not __package__:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+    from device_proxy_factory.make_pyi import update_device_stub
+    from grpc_frame import get_device_proxy_entry
+
+    import cap_inspector.server_grpc
+
+    update_device_stub("CapInspector", get_device_proxy_entry("CapInspector"))
 
 
 if __name__ == "__main__":
-    from device_proxy_factory.make_pyi import update_device_stub
-
-    name = "CapInspector"
-    entry = get_device_proxy_entry(name)
-    update_device_stub(name, entry)
+    main()
