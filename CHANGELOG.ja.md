@@ -4,6 +4,16 @@
 
 [![GitHub](https://img.shields.io/badge/GitHub-repository-black)](https://github.com/ohara-lab-su/cap_inspector) [![GitHub Pages](https://img.shields.io/badge/GitHub-Pages-blue)](https://ohara-lab-su.github.io/cap_inspector/ja/) [![Ohara Lab](https://img.shields.io/badge/Ohara-Lab-green)](https://ohara-lab-su.github.io/)
 
+## v0.2.2 (2026-12-22)
+
+- パッケージの `__version__` と `version.py` の `version()` で、
+  インストールした配布物の版を取得できる。版番号は pyproject.toml で管理する。
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
+- 既存の機器の DeviceProxy 登録から共通 Factory の型を更新できる。
+  `install-pyi.py` はモジュールとしてもファイルとしても起動できる。
+  <!-- modified by Kengo NAKADA (kengo.nakada@gmail.com) -->
+
 ## 0.2.1
 
 ### DeviceProxy Factory の型補完に関する重大な不具合の修正
