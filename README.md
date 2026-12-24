@@ -220,3 +220,7 @@ and JSON files, and [API and typing](https://ohara-lab-su.github.io/cap_inspecto
 ## License
 
 Apache License 2.0. See [LICENSE](LICENSE).
+
+## Author
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
