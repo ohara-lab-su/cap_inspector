@@ -198,3 +198,7 @@ asyncio.run(main())
 ## ライセンス
 
 Apache License 2.0。詳細は [LICENSE](LICENSE) を参照してください。
+
+## 作者
+
+K.NAKADA (kengo.nakada@gmail.com,kengo.nakada@mat.shimane-u.ac.jp)
