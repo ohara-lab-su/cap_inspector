@@ -18,6 +18,8 @@ extensions = [
     "sphinx.ext.napoleon",
     "sphinx.ext.viewcode",
 ]
+
+viewcode_follow_imported_members = False
 autosummary_generate = True
 autodoc_default_options = {
     "members": True,
